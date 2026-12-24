@@ -87,7 +87,7 @@ namespace BoardGame
         }
         
         static int SEED = 100;
-
+        
 
         static void Main(string[] args)
         {
