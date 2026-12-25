@@ -28,8 +28,6 @@ namespace BoardGame
         {
             XGraphics graphics = XGraphics.FromPdfPage(Page);
             graphics.DrawRectangle(new XPen(XColors.Black, 2), cor);
-
-
             graphics.Dispose();
         }
 
@@ -38,6 +36,7 @@ namespace BoardGame
         {
             List<List<Point> > vectors = new();
             Random rand_gen = new Random(SEED);
+
 
 
             using (XGraphics graph = XGraphics.FromPdfPage(Page))
@@ -54,8 +53,8 @@ namespace BoardGame
 
 
                         var pen = new XPen(XColors.Black, 1);
-                        pen.LineCap = XLineCap.Round;
-                        graph.DrawLine(pen, i, j, i + vect.Sin * 6, j + vect.Cos * 6);
+                        pen.LineCap = XLineCap.Square;
+                        graph.DrawLine(pen, i, j, i + vect.Sin * 10, j + vect.Cos * 10);
 
                         //Console.WriteLine($"{i}:{j}");
                     }
@@ -69,16 +68,49 @@ namespace BoardGame
 
         static void DrawGeography(PdfPage Page, XRect cor, XUnit step, List<List<Point>> vectors)
         {
-            
+            double CalcScallar(List<Point> vectors)
+            {
+                //double res = 0;
+                double x_res = 1;
+                double y_res = 1;
+                foreach (var vect in vectors)
+                {
+                    var free_vect = Math.SinCos(vect.Angle);
+                    x_res *= free_vect.Sin;
+                    y_res *= free_vect.Cos;
+                }
+
+                return x_res+y_res;
+            }
+
             double half_step = step.Point / 2; // Плока что так но нужно задать большее количество точек внутри 1 клетки сетки
             using (XGraphics graph = XGraphics.FromPdfPage(Page))
             {
 
-                for (int i = 0; i < vectors.Count; i++) {
-                    for (int j = 0; j < vectors[i].Count; j++) {
+                for (int i = 0; i < vectors.Count - 1; i++) {
+                    for (int j = 0; j < vectors[i].Count - 1; j++) {
 
+                        double res = CalcScallar([vectors[i][j], vectors[i+1][j], vectors[i][j+1], vectors[i+1][j+1]]);
+                        //Console.WriteLine($"{vectors[i][j].x.Millimeter}:{vectors[i][j].y.Millimeter}  {res}");
+                        XColor temp_colour = XColors.White;
+
+                        if (res < (-0.5)) { temp_colour = XColors.Blue; }
+                        if ( (res >= (-0.5))&&(res<0)) { temp_colour = XColors.Aqua;}
+                        if ( (res > 0) && (res <= 0.5)) { temp_colour = XColors.Orange; }
+                        if (res > (0.5)) { temp_colour = XColors.Red; }
+
+                        XPen contour = new XPen(temp_colour, 1.5);
+                        //contour.DashStyle = XDashStyle.DashDot;
+
+                        XRect rect = new XRect(
+                                vectors[i][j].x.Point + 2,
+                                vectors[i][j].y.Point + 2,
+                                step.Point - 2,
+                                step.Point - 2
+                        );
+
+                        graph.DrawRectangle(contour, rect);
                         
-
                     }
                 }
 
@@ -86,7 +118,7 @@ namespace BoardGame
 
         }
         
-        static int SEED = 100;
+        static int SEED = 213;
         
 
         static void Main(string[] args)
@@ -97,16 +129,20 @@ namespace BoardGame
             PdfDocument doc = new PdfDocument();
 
             var Page = doc.AddPage();
-            
+
+            XUnit step = XUnit.FromCentimeter(1);
             XRect field = new XRect(
-                XUnit.FromCentimeter(5).Point, 
-                XUnit.FromCentimeter(5).Point, 
+                XUnit.FromCentimeter(2).Point, 
+                XUnit.FromCentimeter(2).Point, 
                 XUnit.FromCentimeter(15).Point, 
                 XUnit.FromCentimeter(15).Point);
             
             DrawRect(Page, field);
-            var vect = DrawVect(Page, field, XUnit.FromMillimeter(10));
-            DrawGeography(Page, field, XUnit.FromMillimeter(10), vect);
+                Console.WriteLine("Draw rectangle");
+            var vect = DrawVect(Page, field, step);
+                Console.WriteLine("Calced and draw vectors");
+            DrawGeography(Page, field, step, vect);
+                Console.WriteLine("Calced and draw geography");
 
 
             string path = Path.Combine(
