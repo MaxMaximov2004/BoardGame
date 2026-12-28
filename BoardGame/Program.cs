@@ -118,7 +118,7 @@ namespace BoardGame
 
         }
         
-        static int SEED = 213;
+        static int SEED = 234234545;
         
 
         static void Main(string[] args)
@@ -130,11 +130,11 @@ namespace BoardGame
 
             var Page = doc.AddPage();
 
-            XUnit step = XUnit.FromCentimeter(1);
+            XUnit step = XUnit.FromMillimeter(5);
             XRect field = new XRect(
-                XUnit.FromCentimeter(2).Point, 
-                XUnit.FromCentimeter(2).Point, 
-                XUnit.FromCentimeter(15).Point, 
+                XUnit.FromCentimeter(1).Point, 
+                XUnit.FromCentimeter(1).Point, 
+                XUnit.FromCentimeter(5).Point, 
                 XUnit.FromCentimeter(15).Point);
             
             DrawRect(Page, field);
